@@ -27,7 +27,21 @@ import requests,yaml,matplotlib.pyplot as plt,pandas as pd,scipy
 from pandas.api.types import CategoricalDtype,is_numeric_dtype
 from plum import dispatch
 from numpy import array,ndarray
-from scipy import ndimage
+try:
+    from scipy import ndimage
+except ValueError as e:
+    if "ufunc" in str(e):
+        raise ImportError(
+            "Failed to import scipy.ndimage due to numpy/scipy version incompatibility. "
+            "This is usually caused by incompatible versions of numpy and scipy in your environment.\n\n"
+            "To fix this issue, try:\n"
+            "1. Update both packages: pip install --upgrade numpy scipy\n"
+            "2. Or reinstall scipy: pip uninstall scipy && pip install scipy\n"
+            "3. If using conda: conda update numpy scipy\n\n"
+            f"Original error: {e}"
+        ) from e
+    else:
+        raise
 from pdb import set_trace
 from fastcore.all import *
 from fasttransform import *
