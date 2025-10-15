@@ -412,7 +412,9 @@ def before_batch_cb(f):
 @delegates(save_model)
 def save(self:Learner, file, **kwargs):
     "Save model and optimizer state (if `with_opt`) to `self.path/self.model_dir/file`"
-    file = join_path_file(file, self.path/self.model_dir, ext='.pth')
+    # Ensure self.path is a Path object to handle string paths
+    path = Path(self.path) if not isinstance(self.path, Path) else self.path
+    file = join_path_file(file, path/self.model_dir, ext='.pth')
     save_model(file, self.model, getattr(self,'opt',None), **kwargs)
     return file
 
@@ -423,7 +425,9 @@ def load(self:Learner, file, device=None, **kwargs):
     "Load model and optimizer state (if `with_opt`) from `self.path/self.model_dir/file` using `device`"
     if device is None and hasattr(self.dls, 'device'): device = self.dls.device
     if self.opt is None: self.create_opt()
-    file = join_path_file(file, self.path/self.model_dir, ext='.pth')
+    # Ensure self.path is a Path object to handle string paths
+    path = Path(self.path) if not isinstance(self.path, Path) else self.path
+    file = join_path_file(file, path/self.model_dir, ext='.pth')
     distrib_barrier()
     load_model(file, self.model, self.opt, device=device, **kwargs)
     return self
@@ -441,7 +445,9 @@ def export(self:Learner, fname='export.pkl', pickle_module=cloudpickle, pickle_p
     with warnings.catch_warnings():
         #To avoid the warning that come from PyTorch about model not being checked
         warnings.simplefilter("ignore")
-        torch.save(self, self.path/fname, pickle_module=pickle_module, pickle_protocol=pickle_protocol)
+        # Ensure self.path is a Path object to handle string paths
+        path = Path(self.path) if not isinstance(self.path, Path) else self.path
+        torch.save(self, path/fname, pickle_module=pickle_module, pickle_protocol=pickle_protocol)
     self.create_opt()
     if state is not None: self.opt.load_state_dict(state)
     self.dls = old_dbunch
