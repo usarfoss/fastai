@@ -232,7 +232,13 @@ class CategoryMap(CollBase):
             if not hasattr(col,'unique'): col = L(col, use_list=True)
             # `o==o` is the generalized definition of non-NaN used by Pandas
             items = L(o for o in col.unique() if o==o)
-            if sort: items = items.sorted()
+            if sort:
+                # Try to sort numerically if all items are numeric strings or numbers
+                try:
+                    items = items.sorted(key=lambda x: float(str(x)) if x is not None else float('inf'))
+                except (ValueError, TypeError):
+                    # Fall back to default string sorting if items aren't numeric
+                    items = items.sorted()
         self.items = '#na#' + items if add_na else items
         self.o2i = defaultdict(int, self.items.val2idx()) if add_na else dict(self.items.val2idx())
 
